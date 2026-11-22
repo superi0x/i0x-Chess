@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>-i0x Chess Engine | UCI Tournament Edition</title>
+  <link rel="stylesheet" href="Styles/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♞</text></svg>">
+</head>
+<body>
+
+  <div class="container">
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="hero-badge-wrap">
+        <span class="badge badge-cyan">⚡ C++11 Standard</span>
+        <span class="badge badge-emerald">♟️ UCI Protocol</span>
+        <span class="badge badge-purple">📖 PolyGlot Book Ready</span>
+        <span class="badge">⚔️ Alpha-Beta Minimax</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="gradient-text">-i0x Chess Engine</span>
+      </h1>
+      <p class="hero-subtitle">
+        A high-performance, tournament-ready chess engine written in <strong>C++</strong> featuring a 120-square mailbox board representation, 64-bit bitboards, alpha-beta minimax search with iterative deepening & quiescence, and PolyGlot opening book support.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#quickstart" class="btn btn-primary">🚀 Quick Start</a>
+        <a href="#terminal-section" class="btn btn-secondary">💻 Interactive Terminal</a>
+        <a href="#architecture" class="btn btn-secondary">🧩 Architecture</a>
+        <a href="#registration" class="btn btn-secondary">🏆 Registration & Rating Lists</a>
+      </div>
+
+      <!-- Quick Command Copy Bar -->
+      <div class="quick-cmd-box">
+        <span style="user-select: none;">🔨</span>
+        <code class="quick-cmd-code" id="cmd-text">g++ -O2 -Wall -std=c++11 *.cpp -o i0x.exe</code>
+        <button class="copy-btn" id="copy-btn" onclick="copyCommand()">📋 Copy</button>
+      </div>
+    </header>
+
+    <!-- Interactive Terminal Simulator -->
+    <section class="section" id="terminal-section">
+      <div class="section-header">
+        <span class="section-icon">💻</span>
+        <div>
+          <h2 class="section-title">Live UCI Terminal Simulator</h2>
+          <p class="section-desc">Test engine protocols directly in your browser without opening a command prompt.</p>
+        </div>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <span class="terminal-title">i0x-engine-v1.0.exe — UCI Mode</span>
+          <span style="font-size: 0.8rem; color: #64748b;">C++ Console</span>
+        </div>
+
+        <div class="terminal-body" id="terminal-body">
+          <div class="terminal-line">
+            <span class="terminal-prompt">i0x@uci:~$</span>
+            <span>./i0x.exe</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-text-cyan">92954 Entries Found In PolyGlot Book</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-text-cyan">HashTable init complete with 2796200 entries</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-text-cyan">Welcome to i0x! Type 'i0x' for console mode...</span>
+          </div>
+        </div>
+
+        <div class="terminal-actions-bar">
+          <span style="font-size: 0.82rem; color: var(--text-muted); align-self: center; margin-right: 6px;">Simulate:</span>
+          <button class="term-btn" onclick="runTermCmd('uci')">uci</button>
+          <button class="term-btn" onclick="runTermCmd('isready')">isready</button>
+          <button class="term-btn" onclick="runTermCmd('position')">position startpos</button>
+          <button class="term-btn" onclick="runTermCmd('go')">go movetime 1000</button>
+          <button class="term-btn" onclick="runTermCmd('perft')">perft 3</button>
+          <button class="term-btn" style="margin-left: auto; color: #f87171;" onclick="runTermCmd('clear')">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Chessboard Visualizer -->
+    <section class="section" id="board-visualizer">
+      <div class="section-header">
+        <span class="section-icon">♟️</span>
+        <div>
+          <h2 class="section-title">Board State & FEN Visualizer</h2>
+          <p class="section-desc">Inspect how the 120-square mailbox and bitboard structures map into real positions.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="board-preview-container">
+          <div class="chess-board" id="chess-board-grid"></div>
+          <div class="board-info">
+            <h3 id="board-name" style="font-size: 1.3rem; margin-bottom: 8px; color: var(--accent-cyan);">Starting Position</h3>
+            <p id="board-desc" style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 12px;">The initial chess setup before white makes move 1.</p>
+            <div style="background: rgba(0,0,0,0.4); padding: 10px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.78rem; color: #a5b4fc; word-break: break-all; margin-bottom: 16px;">
+              <strong>FEN:</strong> <span id="board-fen">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Presets:</div>
+            <div class="board-preset-btns">
+              <button class="copy-btn" onclick="renderBoard('startpos')">Initial</button>
+              <button class="copy-btn" onclick="renderBoard('scholars')">Scholar's Mate</button>
+              <button class="copy-btn" onclick="renderBoard('sicilian')">Sicilian Defense</button>
+              <button class="copy-btn" onclick="renderBoard('endgame')">K+P Endgame</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Architecture -->
+    <section class="section" id="architecture">
+      <div class="section-header">
+        <span class="section-icon">⚙️</span>
+        <div>
+          <h2 class="section-title">Engine Architecture & Algorithms</h2>
+          <p class="section-desc">Key internal algorithms and data structures powering -i0x.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title"><span>🛡️</span> Dual Board Representation</h3>
+          <p class="card-text">
+            Combines a <strong>120-square Mailbox (10x12)</strong> with <strong>64-bit Bitboards</strong>:
+          </p>
+          <ul class="card-list">
+            <li><strong>120 Mailbox</strong>: Off-board padding eliminates boundary checking loops when sliding pieces (Rooks, Bishops, Queens).</li>
+            <li><strong>Bitboards</strong>: 64-bit integer masks for instantaneous evaluation of isolated pawns, passed pawns, and open files.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>🔍</span> Alpha-Beta Minimax Search</h3>
+          <p class="card-text">
+            State-of-the-art decision tree pruning algorithm:
+          </p>
+          <ul class="card-list">
+            <li><strong>Iterative Deepening</strong>: Searches depths 1, 2, 3... incrementally, guaranteeing move availability under tight time controls.</li>
+            <li><strong>Quiescence Search</strong>: Extends tactical lines with captures to eliminate the horizon effect.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>🎯</span> Dynamic Move Ordering</h3>
+          <p class="card-text">
+            Move ordering dramatically boosts alpha-beta branch cutoffs:
+          </p>
+          <ul class="card-list">
+            <li><strong>MVV-LVA</strong>: Most Valuable Victim / Least Valuable Attacker orders promising captures first.</li>
+            <li><strong>Killer Moves</strong>: Stores 2 quiet moves per ply that caused beta-cutoffs in sibling nodes.</li>
+            <li><strong>History Heuristic</strong>: Scores successful quiet moves across the entire search tree.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>🧠</span> Transposition Table (Hash)</h3>
+          <p class="card-text">
+            High-speed memoization of previously analyzed positions:
+          </p>
+          <ul class="card-list">
+            <li><strong>Zobrist Hashing</strong>: 64-bit pseudo-random keys updated incrementally with XOR operations.</li>
+            <li>Detects 3-fold repetition and retrieves exact scores, alpha bounds, and best moves instantly.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>⚖️</span> Positional Evaluation</h3>
+          <p class="card-text">
+            Evaluates static positions using chess strategic concepts:
+          </p>
+          <ul class="card-list">
+            <li><strong>Piece-Square Tables (PST)</strong>: Encourages center control, king safety, and piece development.</li>
+            <li><strong>Pawn Structure</strong>: Penalizes isolated pawns, rewards passed pawns with rank-based bonuses.</li>
+            <li><strong>Piece Synergy</strong>: Awards bonuses for the Bishop pair and Rooks placed on open files.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>📖</span> PolyGlot Opening Book</h3>
+          <p class="card-text">
+            Seamless opening database integration:
+          </p>
+          <ul class="card-list">
+            <li>Reads standard PolyGlot binary book format (`performance.bin`).</li>
+            <li>Instantaneous opening plays without consuming thinking time.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rating Lists, Tournaments & Registration Guide -->
+    <section class="section" id="registration">
+      <div class="section-header">
+        <span class="section-icon">🏆</span>
+        <div>
+          <h2 class="section-title">Official Registration & Rating Lists Guide</h2>
+          <p class="section-desc">Where and how to submit -i0x to competitive rating lists, online bot platforms, and automated tournaments.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <!-- 1. CCRL -->
+        <div class="card">
+          <h3 class="card-title"><span>🏅</span> 1. CCRL (Computer Chess Rating Lists)</h3>
+          <p class="card-text">
+            <strong>CCRL</strong> is the world's #1 recognized rating list for chess engines (tested under 40/15, 40/2 Blitz, and 40/4).
+          </p>
+          <ul class="card-list">
+            <li><strong>Eligibility:</strong> Fully UCI-compliant, reproducible moves, zero crashes under standard time controls.</li>
+            <li><strong>How to Submit:</strong>
+              <ol style="margin-top: 6px; padding-left: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+                <li>Publish a <strong>GitHub Release</strong> on your repo with <code>i0x.exe</code> and <code>performance.bin</code>.</li>
+                <li>Go to the <a href="http://talkchess.com/forum/viewforum.php?f=2" target="_blank" style="color: var(--accent-cyan);">TalkChess CCRL Thread</a> or the <a href="https://www.computerchess.org.uk/ccrl/" target="_blank" style="color: var(--accent-cyan);">CCRL Website</a>.</li>
+                <li>Post your engine details using the format below:</li>
+              </ol>
+            </li>
+          </ul>
+          <div style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.78rem; color: #a5b4fc; margin-top: 10px; white-space: pre-wrap;">Engine Name : -i0x 1.0
+Author      : superi0x
+Language    : C++ (C++11)
+Protocol    : UCI
+Platform    : Windows 64-bit / 32-bit
+Download    : https://github.com/superi0x/i0x-Chess/releases
+Features    : 120-mailbox, Bitboards, Alpha-Beta, Transposition Table, PolyGlot Book</div>
+        </div>
+
+        <!-- 2. Lichess Bot -->
+        <div class="card">
+          <h3 class="card-title"><span>🤖</span> 2. Lichess Official Bot Account</h3>
+          <p class="card-text">
+            Host <strong>-i0x</strong> as a 24/7 verified BOT on Lichess so players worldwide can challenge it in Bullet, Blitz, Rapid & Classical!
+          </p>
+          <ul class="card-list">
+            <li><strong>Step 1:</strong> Create a new Lichess account (e.g. <code>i0x-bot</code>).</li>
+            <li><strong>Step 2:</strong> Go to <em>Preferences ➔ API Access Tokens</em> and create a token with <code>bot:play</code> permission.</li>
+            <li><strong>Step 3:</strong> Upgrade the account to an official BOT (one-time command):
+              <div style="background: rgba(0,0,0,0.6); padding: 8px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.74rem; color: var(--accent-emerald); margin: 6px 0; overflow-x: auto;">
+                curl -d '' https://lichess.org/api/bot/account/upgrade -H "Authorization: Bearer &lt;YOUR_API_TOKEN&gt;"
+              </div>
+            </li>
+            <li><strong>Step 4:</strong> Run the open-source <a href="https://github.com/ShashCode/lichess-bot" target="_blank" style="color: var(--accent-cyan);">lichess-bot</a> client pointing its config path to <code>i0x.exe</code>!</li>
+          </ul>
+        </div>
+
+        <!-- 3. CEGT & SP-CC Rating Lists -->
+        <div class="card">
+          <h3 class="card-title"><span>📊</span> 3. CEGT & SP-CC Rating Lists</h3>
+          <p class="card-text">
+            <strong>CEGT</strong> (Chess Engine Grand Tournament) and <strong>SP-CC</strong> are renowned independent testing groups running thousands of engine matches:
+          </p>
+          <ul class="card-list">
+            <li><strong>CEGT 40/20 & 40/4:</strong> Tests modern UCI engines on calibrated hardware. Submit via the official CEGT forum.</li>
+            <li><strong>SP-CC Rating List:</strong> Maintained by Sedat Canbaz, testing across multiple Elo tiers (ideal for engines in the 1800 - 2200 range).</li>
+          </ul>
+        </div>
+
+        <!-- 4. TalkChess Release Announcement -->
+        <div class="card">
+          <h3 class="card-title"><span>📢</span> 4. TalkChess & Open-Chess Community</h3>
+          <p class="card-text">
+            Introduce <strong>-i0x</strong> to the international chess programming community:
+          </p>
+          <ul class="card-list">
+            <li>Visit the <a href="http://talkchess.com/forum/viewforum.php?f=2" target="_blank" style="color: var(--accent-cyan);">TalkChess Engine Tournaments & Matches</a> subforum.</li>
+            <li>Create a new release topic: <code>[ANN] -i0x 1.0 (C++) UCI Chess Engine</code>.</li>
+            <li>Share your GitHub repo, feature highlights (120 Mailbox, Bitboards, Alpha-Beta, PolyGlot book), and pre-compiled Windows binaries.</li>
+          </ul>
+        </div>
+
+        <!-- 5. Automated Local Tournaments (Cutechess-cli) -->
+        <div class="card">
+          <h3 class="card-title"><span>⚔️</span> 5. Local Automated Testing (Cutechess-cli)</h3>
+          <p class="card-text">
+            Benchmark -i0x against engines like TSCP or Fairy-Stockfish locally on your PC:
+          </p>
+          <div style="background: rgba(0,0,0,0.6); padding: 10px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.73rem; color: var(--accent-cyan); margin-top: 8px; overflow-x: auto;">
+cutechess-cli -engine cmd=i0x.exe name=i0x proto=uci -engine cmd=tscp.exe name=tscp proto=xboard -each tc=40/60 -games 100 -pgnout matches.pgn
+          </div>
+          <p class="card-text" style="margin-top: 8px; font-size: 0.88rem;">
+            Generates statistical win/loss/draw graphs and rating estimates right on your machine!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start & Playing Guide -->
+    <section class="section" id="quickstart">
+      <div class="section-header">
+        <span class="section-icon">🚀</span>
+        <div>
+          <h2 class="section-title">How to Build & Play</h2>
+          <p class="section-desc">Instructions for console play and connecting with standard chess GUIs.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title"><span>🛠️</span> 1. Build the Engine</h3>
+          <p class="card-text">Double-click <code>build.bat</code> or run in terminal:</p>
+          <div style="background: rgba(0,0,0,0.5); padding: 12px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent-cyan); margin: 10px 0;">
+            g++ -O2 -Wall -std=c++11 *.cpp -o i0x.exe
+          </div>
+          <p class="card-text">or simply use GNU Make:</p>
+          <div style="background: rgba(0,0,0,0.5); padding: 8px 12px; border-radius: 6px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #a5b4fc; margin-top: 6px;">
+            mingw32-make
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>🕹️</span> 2. Console Interactive Play</h3>
+          <p class="card-text">Launch <code>i0x.exe</code>, then type:</p>
+          <ul class="card-list">
+            <li><code>i0x</code> - Enter interactive console game mode</li>
+            <li><code>print</code> - Render ASCII chessboard</li>
+            <li><code>e2e4</code> - Enter move in algebraic coordinates</li>
+            <li><code>go</code> - Command computer to think and play</li>
+            <li><code>help</code> - Display full command index</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><span>🏆</span> 3. Connect to a GUI (Arena / Cutechess)</h3>
+          <p class="card-text">Use any UCI-compatible graphical interface:</p>
+          <ul class="card-list">
+            <li><strong>Arena Chess GUI</strong>: Engines ➔ Install New Engine ➔ Select <code>i0x.exe</code>.</li>
+            <li><strong>Cutechess</strong>: Settings ➔ Engines ➔ Add ➔ Select <code>i0x.exe</code>.</li>
+            <li>The GUI handles board visualization, time clocks, evaluation bars, and arrows.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Chess Programming Links -->
+    <section class="section" id="resources">
+      <div class="section-header">
+        <span class="section-icon">🔗</span>
+        <div>
+          <h2 class="section-title">Chess Programming Resources</h2>
+          <p class="section-desc">World-class documentation, forums, and benchmark references for chess engine developers.</p>
+        </div>
+      </div>
+
+      <div class="link-grid">
+        <a href="https://www.chessprogramming.org/Main_Page" target="_blank" class="link-card">
+          <span class="link-card-icon">📚</span>
+          <div>Chess Programming Wiki</div>
+        </a>
+        <a href="https://www.computerchess.org.uk/ccrl/4040/" target="_blank" class="link-card">
+          <span class="link-card-icon">📊</span>
+          <div>CCRL Rating Lists</div>
+        </a>
+        <a href="http://talkchess.com/forum/index.php" target="_blank" class="link-card">
+          <span class="link-card-icon">💬</span>
+          <div>TalkChess Community Forum</div>
+        </a>
+        <a href="https://github.com/official-stockfish/Stockfish" target="_blank" class="link-card">
+          <span class="link-card-icon">🐟</span>
+          <div>Stockfish Open Source</div>
+        </a>
+        <a href="http://www.tckerrigan.com/Chess/TSCP/" target="_blank" class="link-card">
+          <span class="link-card-icon">♟️</span>
+          <div>TSCP (Tom's Simple Chess)</div>
+        </a>
+        <a href="http://playwitharena.com/" target="_blank" class="link-card">
+          <span class="link-card-icon">🖥️</span>
+          <div>Arena Chess GUI</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>♟️ <strong>-i0x Chess Engine</strong> | Modern C++ Edition | Designed & Developed by superi0x for Competitive Play.</p>
+      <p style="margin-top: 6px; font-size: 0.8rem;">UCI-Compliant Open Source Chess Engine.</p>
+    </footer>
+  </div>
+
+  <script src="Scripts/main.js"></script>
+</body>
+</html>
